@@ -270,8 +270,10 @@ if (matchMedia("(hover: hover)").matches) {
       <div class="phone">
         <div class="phone__screen">
           <div class="phone__placeholder" aria-hidden="true"><span>${p.icon || "✨"}</span><strong>${esc(p.title)}</strong><small>Loading live app…</small></div>
-          <iframe title="Live preview of ${esc(p.title)}" data-src="${esc(p.link)}" tabindex="-1" loading="lazy"
-            sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
+          ${p.noFrame
+            ? `<a class="phone__open" href="${esc(p.link)}" target="_blank" rel="noopener" tabindex="-1"><span>${p.icon || "✨"}</span><strong>${esc(p.title)}</strong><small>Tap to open the live app ↗</small></a>`
+            : `<iframe title="Live preview of ${esc(p.title)}" data-src="${esc(p.link)}" tabindex="-1" loading="lazy"
+            sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>`}
         </div>
       </div>
       <div class="slide__meta">
@@ -359,6 +361,7 @@ if (matchMedia("(hover: hover)").matches) {
   /* Scale each 390px-wide iframe so the real app fills the phone screen exactly */
   const fit = () => slides.forEach((sl) => {
     const screen = $(".phone__screen", sl), f = $("iframe", sl);
+    if (!f) return; // tap-to-open card (app refuses embedding)
     const k = screen.clientWidth / 390;
     f.style.transform = `scale(${k})`;
     f.style.height = screen.clientHeight / k + "px";
